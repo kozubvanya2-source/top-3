@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>King-of-the-Hill</title>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body { 
+    background-color: #d4eadf;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    justify-content: flex-start;
+  }
+
+  h1 {
+    width: 100%;
+    text-align: center;
+    font-size: 50px;
+    background-color: #89a882;
+    padding: 20px 0;
+    margin: 0;
+  }
+
+  #rules {
+    text-align: center;
+    margin-top: 10vh;
+  }
+
+  #rules h2 {
+    font-size: 35px;
+    margin-bottom: 20px;
+  }
+
+  #rules p {
+    font-size: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  #startBtn {
+    display: block;
+    margin: 10vh auto 0 auto;
+    font-size: 30px;
+    padding: 25px 50px;
+    background-color: #f0d38c;
+    color: black;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  #startBtn:hover {
+    background-color: #e6c56f;
+  }
+
+  .screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-height: 100vh;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    z-index: 0;
+  }
+
+  .screen.visible {
+    opacity: 1;
+    z-index: 1;
+  }
+
+  .round-title {
+    margin-top: 120px;
+    font-size: 35px;
+    text-align: center;
+  }
+
+  #duel {
+    display: flex;
+    justify-content: center;
+    gap: 5vw;
+    margin-top: 50px;
+    flex-wrap: wrap;
+  }
+
+  .contestant {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #a0c4a2;
+    font-size: 24px;
+    transition: transform 0.2s;
+    width: 45vw;
+    height: 60vw;
+    max-width: 400px;
+    max-height: 600px;
+  }
+
+  .contestant:hover {
+    transform: scale(1.05);
+  }
+
+  .contestant img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .contestant::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  .contestant.win::after {
+    background-color: #01b401;
+    opacity: 1;
+  }
+
+  .contestant.lose::after {
+    background-color: #970000;
+    opacity: 1;
+  }
+
+  .contestant.fade-out::after {
+    opacity: 0;
+  }
+
+  #finalResult {
+    text-align: center;
+    padding-bottom: 60px;
+  }
+
+  /* === ПЬЕДЕСТАЛ — ФИНАЛЬНАЯ ВЕРСИЯ === */
+#winners {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 50px;
+  margin-top: 60px;
+  padding: 0 15px;
+  flex-wrap: wrap;
+}
+
+#top1, #top2, #top3 {
+  width: 260px;
+  transition: transform 0.3s ease;
+}
+
+#top2 { order: 1; margin-bottom: 50px; }
+#top1 { order: 2; margin-bottom: 90px; }
+#top3 { order: 3; margin-bottom: 0; }
+
+#top1:hover, #top2:hover, #top3:hover { transform: translateY(-10px); }
+
+#winners img {
+  width: 260px;
+  height: 390px;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  border: 6px solid transparent;
+  display: block;
+}
+
+/* === ПОДСВЕТКА — ПОСЛЕ ВСЕГО! === */
+#top1 img {
+  border-color: gold;
+  box-shadow: 0 0 35px 10px gold, 0 12px 30px rgba(0,0,0,0.45) !important;
+}
+#top2 img {
+  border-color: silver;
+  box-shadow: 0 0 30px 8px #c0c0c0, 0 12px 30px rgba(0,0,0,0.45);
+}
+#top3 img {
+  border-color: #cd7f32;
+  box-shadow: 0 0 30px 8px #cd7f32, 0 12px 30px rgba(0,0,0,0.45);
+}
+</style>
+
+</head>
+<body>
+
+<h1>Выбери самую красивую девушку</h1>
+
+<div id="rules" class="screen visible">
+  <h2>Правила</h2>
+  <p>
+    Вам на выбор будут предложены 2 участника, ваша задача - выбрать самого красивого.
+    Победитель пары идет дальше, проигравший заменяется новым участником. Необходимо определить топ-3 участника.
+  </p>
+  <button id="startBtn">Начать</button>
+</div>
+
+<div id="tournament" class="screen">
+  <h2 class="round-title">Турнир</h2>
+  <div id="duel">
+    <div class="contestant" data-id="1">Фото 1</div>
+    <div class="contestant" data-id="2">Фото 2</div>
+  </div>
+</div>
+
+<div id="finalResult" class="screen">
+  <h2 style="margin-top: 100px;">Победители</h2>
+  <div id="winners">
+  <div id="top2"></div>  <!-- СЕРЕБРО — слева -->
+  <div id="top1"></div>  <!-- ЗОЛОТО — центр, выше -->
+  <div id="top3"></div>  <!-- БРОНЗА — справа -->
+</div>
+</div>
+
+<script>
+  const startBtn = document.getElementById('startBtn');
+  const rulesScreen = document.getElementById('rules');
+  const tournamentScreen = document.getElementById('tournament');
+
+  startBtn.addEventListener('click', () => {
+    rulesScreen.classList.remove('visible');
+    setTimeout(() => tournamentScreen.classList.add('visible'), 600);
+  });
+</script>
+
+<script>
+const contestants = [
+  { name: "Kelly Collins", img: "https://i.postimg.cc/Jhv8nnvz/1.webp" },
+  { name: "Sirena Milano", img: "https://i.postimg.cc/7Ld466dM/2.jpg" },
+  { name: "Nancy A", img: "https://i.postimg.cc/vmkyBBkr/3.jpg" },
+  { name: "Kyler Quinn", img: "https://i.postimg.cc/g0QpJJQR/4.webp" },
+  { name: "Mari Moore", img: "https://i.postimg.cc/W4CV33CM/5.jpg" },
+  { name: "LuxuryMur", img: "https://i.postimg.cc/s2qzXXqc/6.jpg" },
+  { name: "Solazola", img: "https://i.postimg.cc/xdhQCChP/7.webp" },
+  { name: "Ivy Rein", img: "https://i.postimg.cc/nLgxzzgd/8.jpg" },
+  { name: "Any Moloko", img: "https://i.postimg.cc/NMXcrtv7/9.jpg" },
+  { name: "Katya Clover", img: "https://i.postimg.cc/ZRNSymzP/10.jpg" },
+  { name: "Rachel Cook", img: "https://i.postimg.cc/ydRHSKC0/11.webp" },
+  { name: "Anna Ralphs", img: "https://i.postimg.cc/3RGTDhQ1/12.jpg" },
+  { name: "SeltinSweet", img: "https://i.postimg.cc/Twb6Wxv9/13.jpg" },
+  { name: "Liza Kovalenko", img: "https://i.postimg.cc/nzmJQxfy/14.jpg" },
+  { name: "Liza Vasilenko", img: "https://i.postimg.cc/PxDj8Hn7/15.jpg" },
+  { name: "Babyfooji", img: "https://i.postimg.cc/1tFQNS1T/16.jpg" },
+  { name: "Cutie Kim", img: "https://i.postimg.cc/rm4ktT2v/17.jpg" },
+  { name: "Arina Fox", img: "https://i.postimg.cc/qRKTCrdT/18.jpg" },
+  { name: "Ellie Lin", img: "https://i.postimg.cc/pTjHnvtx/19.jpg" },
+  { name: "Little Reislin", img: "https://i.postimg.cc/nzmJQxtp/20.jpg" },
+  { name: "JulieJess", img: "https://i.postimg.cc/vZqNGzS3/21.jpg" },
+  { name: "Jameliz", img: "https://i.postimg.cc/8zK0THnM/22.jpg" },
+  { name: "leyagornaya", img: "https://i.postimg.cc/3xSc3BbC/23.jpg" },
+  { name: "Kate Kuray", img: "https://i.postimg.cc/YCnst3yR/24.jpg" },
+  { name: "Mirari", img: "https://i.postimg.cc/CxPQwN6v/25.jpg" }
+];
+
+const imageCache = [];
+contestants.forEach(c => {
+  const img = new Image();
+  img.src = c.img;
+  imageCache.push(img);
+});
+
+let top1Winner = null, top2Winner = null, top3Winner = null;
+let currentRound = 1, currentIndex = 0, currentWinner = null, lastClicked = 0;
+let roundContestants = [];
+
+const duelDiv = document.getElementById("duel");
+const contestantDivs = document.querySelectorAll(".contestant");
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function prepareRound() {
+  if (currentRound === 1) roundContestants = [...contestants];
+  else if (currentRound === 2) roundContestants = contestants.filter(c => c.lastLostTo === top1Winner);
+  else if (currentRound === 3) roundContestants = contestants.filter(c => c.lastLostTo === top2Winner);
+  shuffle(roundContestants);
+  currentIndex = 0;
+  currentWinner = null;
+}
+
+function showNextPair() {
+  if (currentIndex >= roundContestants.length) {
+    if (currentRound === 1) top1Winner = currentWinner;
+    else if (currentRound === 2) top2Winner = currentWinner;
+    else if (currentRound === 3) top3Winner = currentWinner;
+
+    currentRound++;
+    if (currentRound > 3) {
+      tournamentScreen.classList.remove('visible');
+      const finalScreen = document.getElementById('finalResult');
+      finalScreen.classList.add('visible');
+
+      const top1Obj = contestants.find(c => c.name === top1Winner);
+      const top2Obj = contestants.find(c => c.name === top2Winner);
+      const top3Obj = contestants.find(c => c.name === top3Winner);
+
+      // Только фото — без имён!
+      document.getElementById('top1').innerHTML = `<img src="${top1Obj.img}">`;
+      document.getElementById('top2').innerHTML = `<img src="${top2Obj.img}">`;
+      document.getElementById('top3').innerHTML = `<img src="${top3Obj.img}">`;
+
+      return;
+    }
+    prepareRound();
+    showNextPair();
+    return;
+  }
+
+  if (currentWinner === null) {
+    contestantDivs[0].innerHTML = `<img src="${roundContestants[0].img}" style="width:100%; height:100%; object-fit:cover;">`;
+    contestantDivs[0].dataset.name = roundContestants[0].name;
+
+    contestantDivs[1].innerHTML = `<img src="${roundContestants[1].img}" style="width:100%; height:100%; object-fit:cover;">`;
+    contestantDivs[1].dataset.name = roundContestants[1].name;
+
+    currentWinner = roundContestants[0].name;
+    currentIndex = 2;
+  } else {
+    const winnerDivIndex = lastClicked;
+    const loserDivIndex = winnerDivIndex === 0 ? 1 : 0;
+
+    contestantDivs[winnerDivIndex].innerHTML = `<img src="${roundContestants.find(c=>c.name===currentWinner).img}" style="width:100%; height:100%; object-fit:cover;">`;
+    contestantDivs[winnerDivIndex].dataset.name = currentWinner;
+
+    contestantDivs[loserDivIndex].innerHTML = `<img src="${roundContestants[currentIndex].img}" style="width:100%; height:100%; object-fit:cover;">`;
+    contestantDivs[loserDivIndex].dataset.name = roundContestants[currentIndex].name;
+
+    currentIndex++;
+  }
+}
+
+contestantDivs.forEach((div, index) => {
+  div.addEventListener("click", () => {
+    const other = index === 0 ? 1 : 0;
+    lastClicked = index;
+
+    const winnerName = div.dataset.name;
+    const loserName = contestantDivs[other].dataset.name;
+
+    currentWinner = winnerName;
+    contestants.find(c => c.name === loserName).lastLostTo = currentWinner;
+
+    div.classList.add("win");
+    contestantDivs[other].classList.add("lose");
+
+    setTimeout(() => {
+      showNextPair();
+      contestantDivs.forEach(el => el.classList.remove("win", "lose"));
+    }, 400);
+  });
+});
+
+prepareRound();
+showNextPair();
+</script>
+
+</body>
+</html>
